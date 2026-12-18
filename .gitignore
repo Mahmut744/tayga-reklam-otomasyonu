@@ -1,0 +1,7 @@
+*.env
+.env
+taslaklar/
+__pycache__/
+gunluk/**/*.mp4
+gunluk/**/*.jpg
+.claude/settings.local.json

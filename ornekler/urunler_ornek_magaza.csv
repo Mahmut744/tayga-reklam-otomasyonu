@@ -1,0 +1,3 @@
+kod,urun_adi,aciklama,fiyat,eski_fiyat,gorsel,link,gunluk_butce_tl,yas_min,yas_max
+SBN01,Lavanta Sabunu,"Soğuk yöntemle üretilmiş, %100 doğal zeytinyağlı lavanta sabunu. Hassas ciltler için uygun.",149,199,urun_gorselleri/lavanta.jpg,https://ornek-magaza.com/lavanta-sabunu,150,25,55
+KHV02,Filtre Kahve 250g,"Taze kavrulmuş Etiyopya çekirdeği, meyvemsi ve hafif içimli.",289,,urun_gorselleri/kahve.jpg,https://ornek-magaza.com/filtre-kahve,200,22,45

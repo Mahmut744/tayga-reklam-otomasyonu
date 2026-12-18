@@ -1,0 +1,30 @@
+{
+  "reel": {
+    "urun_kodu": "FABRIKA_PERSONEL",
+    "konu": "OSB'lerdeki üretim tesislerine yabancı personel tedariki",
+    "metin": {
+      "ana_metin": "Üretim hattınızda personel açığı mı var? 🏭 Organize sanayi bölgelerindeki üretim tesislerine; talebinize uygun, yasal prosedürleri eksiksiz tamamlanmış yabancı personel tedarik ediyoruz. Pakistan, Hindistan, Nepal, Sri Lanka, Özbekistan ve Kırgızistan'dan adaylar. 2006'dan beri Tayga Grup güvencesiyle.",
+      "baslik": "Fabrikanıza Yabancı Personel",
+      "aciklama": "Kesintisiz iş gücü tedariki",
+      "gorsel_yazi": "Üretiminiz Durmasın",
+      "cta": "CONTACT_US",
+      "kanca": "Üretim hattınızda personel açığı mı var?",
+      "maddeler": ["Talebinize uygun nitelikli personel", "Yasal süreçler eksiksiz", "Kesintisiz iş gücü tedariki"]
+    },
+    "hashtagler": ["#YabancıPersonelTedariki", "#OrganizeSanayiBölgesi", "#İnsanKaynaklarıÇözümleri", "#İşGücüDanışmanlığı", "#TaygaGrup"]
+  },
+  "gonderi": {
+    "urun_kodu": "CALISMA_IZNI",
+    "konu": "Yabancı personel çalışma izni süreç desteği",
+    "metin": {
+      "ana_metin": "Yabancı personel çalıştırmak istiyorsunuz ama çalışma izni süreci gözünüzü mü korkutuyor? 📋 Başvuru dosyasının hazırlanmasından Bakanlık sürecinin takibine kadar tüm adımlarda yanınızdayız. 2006'dan beri Antalya merkezli, 13 ilde hizmet.",
+      "baslik": "Yabancı Personel Çalışma İzni",
+      "aciklama": "Başvurudan sonuca süreç takibi",
+      "gorsel_yazi": "Çalışma İzni Bizden",
+      "cta": "LEARN_MORE",
+      "kanca": "Çalışma izni süreci gözünüzü mü korkutuyor?",
+      "maddeler": ["Başvuru dosyası hazırlığı", "Bakanlık süreç takibi", "Mevzuat danışmanlığı"]
+    },
+    "hashtagler": ["#ÇalışmaİzniDanışmanlığı", "#YabancıPersonel", "#ÇalışmaİzniAntalya", "#TaygaGrup"]
+  }
+}

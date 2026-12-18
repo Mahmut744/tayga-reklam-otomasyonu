@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reklam Paneli</title>
+<style>
+  :root { --ana:#E4572E; --yazi:#1f2328; --soluk:#6b7280; --cizgi:#e5e7eb; --zemin:#f7f7f8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Arial, sans-serif; color:var(--yazi); background:var(--zemin); }
+  header { background:#fff; border-bottom:1px solid var(--cizgi); padding:16px 28px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header h1 { font-size:20px; margin:0; }
+  main { max-width:1200px; margin:0 auto; padding:24px 28px 60px; }
+  h2 { font-size:16px; margin:28px 0 12px; }
+  .rozet { font-size:12px; padding:4px 10px; border-radius:999px; font-weight:600; }
+  .test { background:#fef3c7; color:#92400e; }
+  .canli { background:#fee2e2; color:#991b1b; }
+  .bilgi { background:#e0f2fe; color:#075985; }
+  .mesaj { padding:10px 14px; border-radius:8px; margin-bottom:8px; font-size:14px; }
+  .mesaj.ok { background:#dcfce7; color:#166534; }
+  .mesaj.hata { background:#fee2e2; color:#991b1b; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--cizgi); border-radius:10px; overflow:hidden; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--cizgi); font-size:14px; vertical-align:middle; }
+  th { background:#fafafa; font-weight:600; color:var(--soluk); font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+  button { font:inherit; font-size:13px; border:1px solid var(--cizgi); background:#fff; padding:7px 12px; border-radius:7px; cursor:pointer; }
+  button:hover { border-color:#9ca3af; }
+  button.birincil { background:var(--ana); color:#fff; border-color:var(--ana); }
+  button.yesil { background:#16a34a; color:#fff; border-color:#16a34a; }
+  button.tehlike { color:#b91c1c; }
+  input[type=text], input[type=number], textarea, select { font:inherit; font-size:13px; width:100%; padding:7px 9px; border:1px solid var(--cizgi); border-radius:7px; background:#fff; }
+  textarea { resize:vertical; min-height:80px; }
+  .kartlar { display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:18px; }
+  .kart { background:#fff; border:1px solid var(--cizgi); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+  .kart > img { width:100%; aspect-ratio:1; object-fit:cover; display:block; border-bottom:1px solid var(--cizgi); }
+  .medya { display:grid; grid-template-columns: 1fr 0.5625fr; gap:6px; padding:6px; background:#f3f4f6; border-bottom:1px solid var(--cizgi); align-items:start; }
+  .medya img, .medya video { width:100%; display:block; border-radius:6px; border:3px solid transparent; background:#000; }
+  .medya img { aspect-ratio:1; object-fit:cover; }
+  .medya video { aspect-ratio:9/16; }
+  .medya .secili { border-color: var(--ana); }
+  .kart .ic { padding:14px; display:flex; flex-direction:column; gap:8px; }
+  .kart label { font-size:12px; color:var(--soluk); font-weight:600; }
+  .ust { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .durum-taslak { background:#f3f4f6; color:#374151; }
+  .durum-meta_hazir { background:#e0f2fe; color:#075985; }
+  .durum-yayinda { background:#dcfce7; color:#166534; }
+  .durum-durduruldu { background:#fef3c7; color:#92400e; }
+  .durum-hata { background:#fee2e2; color:#991b1b; }
+  .butonlar { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+  .kucuk { font-size:12px; color:var(--soluk); }
+  .onizleme { font-size:14px; line-height:1.45; white-space:pre-wrap; }
+  .satir-form { display:flex; gap:6px; }
+  .bos { color:var(--soluk); font-size:14px; background:#fff; border:1px dashed var(--cizgi); border-radius:10px; padding:24px; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Reklam Paneli</h1>
+  {% if dry_run %}
+    <span class="rozet test">TEST MODU — Meta'ya istek gönderilmez</span>
+  {% else %}
+    <span class="rozet canli">CANLI — Meta reklam hesabına bağlı</span>
+  {% endif %}
+  <span class="rozet bilgi">Metin: {{ 'Claude' if metin_uretici == 'claude' else 'Şablon' }}</span>
+  {% if not dry_run and meta_eksik %}
+    <span class="rozet canli">Eksik ayar: {{ meta_eksik|join(', ') }}</span>
+  {% endif %}
+</header>
+
+<main>
+  {% with mesajlar = get_flashed_messages(with_categories=true) %}
+    {% for tur, m in mesajlar %}<div class="mesaj {{ tur }}">{{ m }}</div>{% endfor %}
+  {% endwith %}
+
+  <div class="ust"><h2>1. Ürünler <span class="kucuk">(urunler.csv)</span></h2>
+    <form method="post" action="{{ url_for('uret_hepsi') }}"><button class="birincil">Hepsi için kreatif üret</button></form>
+  </div>
+  {% if urunler %}
+  <table>
+    <tr><th>Kod</th><th>Ürün</th><th>Fiyat</th><th>Günlük bütçe</th><th>Yaş</th><th style="width:40%">Kreatif üret</th></tr>
+    {% for u in urunler %}
+    <tr>
+      <td>{{ u.kod }}</td>
+      <td>{{ u.urun_adi }}{% if u.fiyat and not u.gorsel_yolu %}<div class="kucuk">görsel bulunamadı, sade zemin kullanılacak</div>{% endif %}</td>
+      <td>{% if u.fiyat %}{% if u.eski_fiyat %}<s class="kucuk">{{ u.eski_fiyat }}</s> {% endif %}{{ u.fiyat }} TL{% else %}<span class="kucuk">hizmet · {{ u.dil|upper }}</span>{% endif %}</td>
+      <td>{{ u.gunluk_butce_tl|int }} TL</td>
+      <td>{{ u.yas_min }}–{{ u.yas_max }}</td>
+      <td>
+        <form class="satir-form" method="post" action="{{ url_for('uret', kod=u.kod) }}">
+          <input type="text" name="ek_talimat" placeholder="İsteğe bağlı: ör. anneler günü vurgusu">
+          <button class="birincil">Üret</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="bos">urunler.csv dosyasında ürün yok.</div>
+  {% endif %}
+
+  <h2>2. Taslaklar ve reklamlar</h2>
+  {% if taslaklar %}
+  <div class="kartlar">
+    {% for t in taslaklar %}
+    <div class="kart" id="{{ t.id }}">
+      {% if t.video_var %}
+      <div class="medya">
+        <img src="{{ url_for('gorsel', taslak_id=t.id) }}?v={{ t.guncellendi }}" alt="{{ t.urun_adi }} reklam görseli" class="{{ 'secili' if t.format != 'video' }}">
+        <video src="{{ url_for('video_dosyasi', taslak_id=t.id) }}?v={{ t.guncellendi }}" controls muted loop playsinline preload="metadata" class="{{ 'secili' if t.format == 'video' }}"></video>
+      </div>
+      {% else %}
+      <img src="{{ url_for('gorsel', taslak_id=t.id) }}?v={{ t.guncellendi }}" alt="{{ t.urun_adi }} reklam görseli">
+      {% endif %}
+      <div class="ic">
+        <div class="ust">
+          <strong>{{ t.urun_adi }}</strong>
+          <span class="rozet durum-{{ t.durum }}">{{ {'taslak':'Taslak','meta_hazir':'Meta’da duraklatılmış','yayinda':'Yayında','durduruldu':'Durduruldu','hata':'Hata'}[t.durum] }}</span>
+        </div>
+        <div class="kucuk">{{ t.id }}{% if t.meta.dry_run %} · test kimlikleri{% endif %}</div>
+        {% if t.hata %}<div class="mesaj hata">{{ t.hata }}</div>{% endif %}
+
+        {% if t.durum == 'taslak' %}
+        <form method="post" action="{{ url_for('kaydet', taslak_id=t.id) }}">
+          <label>Ana metin</label><textarea name="ana_metin">{{ t.metin.ana_metin }}</textarea>
+          <label>Başlık</label><input type="text" name="baslik" maxlength="40" value="{{ t.metin.baslik }}">
+          <label>Açıklama</label><input type="text" name="aciklama" maxlength="30" value="{{ t.metin.aciklama }}">
+          <label>Görsel üstü yazı / slogan</label><input type="text" name="gorsel_yazi" maxlength="32" value="{{ t.metin.gorsel_yazi }}">
+          <label>Kanca (görsel başlığı + videonun ilk sahnesi)</label><input type="text" name="kanca" maxlength="60" value="{{ t.metin.kanca or '' }}">
+          <label>Faydalar (her satıra bir tane, en fazla 3)</label><textarea name="maddeler" style="min-height:70px">{{ (t.metin.maddeler or [])|join('\n') }}</textarea>
+          <label>Buton</label>
+          <select name="cta">{% for k, v in cta_etiket.items() %}<option value="{{ k }}" {% if k == t.metin.cta %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+          <label>Günlük bütçe (TL)</label><input type="number" name="gunluk_butce_tl" min="1" step="1" value="{{ t.gunluk_butce_tl|int }}">
+          <label>Reklam türü</label>
+          <select name="format">
+            <option value="gorsel" {% if t.format != 'video' %}selected{% endif %}>Görsel (kare)</option>
+            <option value="video" {% if t.format == 'video' %}selected{% endif %} {% if not t.video_var %}disabled{% endif %}>Video (dikey, 12 sn){% if not t.video_var %} — önce üretin{% endif %}</option>
+          </select>
+          <div class="butonlar"><button>Kaydet</button></div>
+        </form>
+        <div class="butonlar">
+          <form method="post" action="{{ url_for('video_uret', taslak_id=t.id) }}"
+                onsubmit="var b=this.querySelector('button'); b.disabled=true; b.textContent='Video üretiliyor… (~15 sn)';">
+            <button>{{ 'Videoyu yeniden üret' if t.video_var else '🎬 Video üret' }}</button>
+          </form>
+          <form method="post" action="{{ url_for('yayinla', taslak_id=t.id) }}"
+                onsubmit="return confirm('Bu reklam Meta\'da DURAKLATILMIŞ olarak oluşturulacak. Devam?')">
+            <button class="birincil">Meta'ya gönder (duraklatılmış)</button>
+          </form>
+          <form method="post" action="{{ url_for('sil', taslak_id=t.id) }}" onsubmit="return confirm('Taslak silinsin mi?')">
+            <button class="tehlike">Sil</button>
+          </form>
+        </div>
+        {% else %}
+        <div class="onizleme">{{ t.metin.ana_metin }}</div>
+        <div><strong>{{ t.metin.baslik }}</strong> · <span class="kucuk">{{ t.metin.aciklama }}</span></div>
+        <div class="kucuk">Tür: {{ 'Video' if t.format == 'video' else 'Görsel' }} · Buton: {{ cta_etiket[t.metin.cta] }} · Günlük bütçe: {{ t.gunluk_butce_tl|int }} TL · Yaş {{ t.yas_min }}–{{ t.yas_max }}</div>
+        <div class="butonlar">
+          {% if t.durum in ('meta_hazir', 'durduruldu') %}
+          <form method="post" action="{{ url_for('aktif', taslak_id=t.id) }}"
+                onsubmit="return confirm('Reklam AKTİF edilecek ve günlük {{ t.gunluk_butce_tl|int }} TL harcamaya başlayabilir. Emin misiniz?')">
+            <button class="yesil">Aktif Et (yayınla)</button>
+          </form>
+          {% endif %}
+          {% if t.durum == 'yayinda' %}
+          <form method="post" action="{{ url_for('durdur', taslak_id=t.id) }}"><button>Durdur</button></form>
+          {% endif %}
+          {% if t.durum in ('yayinda', 'durduruldu') and not t.meta.dry_run %}
+          <form method="get" action="{{ url_for('performans', taslak_id=t.id) }}"><button>Performans</button></form>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="bos">Henüz taslak yok. Yukarıdan bir ürün için "Üret"e basın.</div>
+  {% endif %}
+</main>
+</body>
+</html>
